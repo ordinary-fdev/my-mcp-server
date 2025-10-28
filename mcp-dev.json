@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "promptTemplates": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["C:\\Users\\prat\\Dev\\2025\\mcp\\build\\index.js"],
+      "dev": {
+        "watch": "src/**/*.ts"
+      }
+    }
+  }
+}

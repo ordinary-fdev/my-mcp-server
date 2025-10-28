@@ -1,0 +1,99 @@
+[
+  {
+    "id": "code-generation",
+    "name": "Code Generation",
+    "description": "Generate code based on requirements and language",
+    "template": "Generate {{language}} code for {{functionality}}.\n\nRequirements:\n{{#each requirements}}\n- {{this}}\n{{/each}}\n\nPlease provide:\n1. Clean, well-documented code\n2. Error handling where appropriate\n3. Best practices for {{language}}",
+    "variables": [
+      {
+        "name": "language",
+        "description": "Programming language (e.g., TypeScript, Python, Java)",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "functionality",
+        "description": "What the code should do",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "requirements",
+        "description": "List of specific requirements",
+        "required": false,
+        "type": "array"
+      }
+    ],
+    "category": "development",
+    "tags": ["coding", "generation", "development"]
+  },
+  {
+    "id": "code-review",
+    "name": "Code Review",
+    "description": "Review code for quality, security, and best practices",
+    "template": "Please review this {{language}} code for:\n\n{{#each focusAreas}}\n- {{this}}\n{{/each}}\n\nCode to review:\n```{{language}}\n{{code}}\n```\n\nProvide feedback on:\n1. Code quality and readability\n2. Potential bugs or issues\n3. Performance considerations\n4. Security concerns\n5. Suggestions for improvement",
+    "variables": [
+      {
+        "name": "language",
+        "description": "Programming language of the code",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "code",
+        "description": "The code to review",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "focusAreas",
+        "description": "Specific areas to focus on during review",
+        "required": false,
+        "type": "array",
+        "default": ["Security", "Performance", "Maintainability", "Best Practices"]
+      }
+    ],
+    "category": "development",
+    "tags": ["review", "quality", "security", "best-practices"]
+  },
+  {
+    "id": "api-documentation",
+    "name": "API Documentation",
+    "description": "Generate comprehensive API documentation",
+    "template": "Generate API documentation for {{apiName}}.\n\n{{#if description}}Description: {{description}}{{/if}}\n\nEndpoint: {{method}} {{endpoint}}\n\n{{#if parameters}}Parameters:\n{{#each parameters}}\n- {{this.name}} ({{this.type}}): {{this.description}}{{#if this.required}} *Required*{{/if}}\n{{/each}}{{/if}}\n\nPlease provide:\n1. Complete endpoint documentation\n2. Request/response examples\n3. Error codes and messages\n4. Authentication requirements\n5. Rate limiting information",
+    "variables": [
+      {
+        "name": "apiName",
+        "description": "Name of the API or service",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "method",
+        "description": "HTTP method (GET, POST, PUT, DELETE, etc.)",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "endpoint",
+        "description": "API endpoint path",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "description",
+        "description": "Brief description of what the API does",
+        "required": false,
+        "type": "string"
+      },
+      {
+        "name": "parameters",
+        "description": "List of parameters with their details",
+        "required": false,
+        "type": "array"
+      }
+    ],
+    "category": "documentation",
+    "tags": ["api", "documentation", "endpoints", "swagger"]
+  }
+]
