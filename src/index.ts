@@ -8,9 +8,16 @@ import cors from 'cors';
 import { z } from 'zod';
 import { PromptService } from './lib/promptService.js';
 import { RendererService } from './lib/rendererService.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-// Initialize services
-const promptService = new PromptService();
+// Get the directory of the current module
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Initialize services with explicit path to data
+const dataPath = path.join(__dirname, '..', 'data', 'prompts.json');
+const promptService = new PromptService(dataPath);
 const rendererService = new RendererService();
 
 // Create MCP server
@@ -140,10 +147,19 @@ function createHttpServer() {
   const app = express();
   app.use(cors());
   app.use(express.json());
+  
+  // Serve static files from public directory
+  const publicPath = path.join(__dirname, '..', 'public');
+  app.use(express.static(publicPath));
 
   // Health check
   app.get('/health', (req, res) => {
     res.json({ status: 'healthy', service: 'mcp-prompt-server' });
+  });
+
+  // Serve the main web application
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
   });
 
   // REST API endpoints

@@ -11,6 +11,8 @@
     "build": "tsc",
     "dev": "ts-node-dev --esm src/index.ts",
     "start": "node build/index.js",
+    "web": "npm run build && node build/index.js --http",
+    "web:dev": "ts-node-dev --esm src/index.ts --http",
     "test": "jest",
     "lint": "eslint src/**/*.ts",
     "format": "prettier --write src/**/*.ts"
@@ -39,5 +41,5 @@
     "eslint": "^8.54.0",
     "prettier": "^3.1.0"
   },
-  "files": ["build", "data", "README.md"]
+  "files": ["build", "data", "public", "README.md"]
 }

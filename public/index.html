@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Prompt Server - Web Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.5;
+            color: #1a1a1a;
+            background-color: #ffffff;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 24px 0;
+            margin-bottom: 48px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+        
+        .subtitle {
+            font-size: 24px;
+            color: #6b7280;
+            font-weight: 400;
+            margin-bottom: 48px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            width: fit-content;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            text-align: center;
+            cursor: pointer;
+            background: #ffffff;
+            border: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.2s ease;
+            border-right: 1px solid #e5e7eb;
+        }
+        
+        .tab:last-child {
+            border-right: none;
+        }
+        
+        .tab.active {
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+        
+        .tab:hover:not(.active) {
+            background: #f9fafb;
+            color: #1a1a1a;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            color: #1a1a1a;
+        }
+        
+        .search-bar {
+            margin-bottom: 32px;
+        }
+        
+        .search-input {
+            width: 100%;
+            max-width: 500px;
+            padding: 16px 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        
+        .search-input:focus {
+            border-color: #6366f1;
+        }
+        
+        .prompts-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .prompts-table th {
+            background: #f9fafb;
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+        
+        .prompts-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: top;
+        }
+        
+        .prompts-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .prompts-table tr:hover {
+            background: #f9fafb;
+        }
+        
+        .prompt-name {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        
+        .prompt-description {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .prompt-category {
+            display: inline-block;
+            background: #f3f4f6;
+            color: #374151;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .prompt-tags {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            background: #eff6ff;
+            color: #3b82f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .variables-count {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #6366f1;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+        
+        .btn {
+            background: #1a1a1a;
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: #374151;
+        }
+        
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: #ffffff;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+        
+        .result {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 24px;
+            white-space: pre-wrap;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 48px;
+        }
+        
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 16px;
+            border-radius: 6px;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filters select, .filters input {
+            min-width: 200px;
+        }
+        
+        .prompt-details {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .prompt-template {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 16px;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+        
+        .api-endpoint {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        
+        .endpoint-title {
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+        
+        .endpoint-description {
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+        
+        code {
+            background: #f9fafb;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 13px;
+            color: #dc2626;
+        }
+        
+        pre {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+        
+        pre code {
+            background: none;
+            padding: 0;
+            color: #1a1a1a;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">M</div>
+                    MCP Prompt Server
+                </div>
+            </div>
+        </header>
+        
+        <div style="text-align: center; margin-bottom: 48px;">
+            <h1>AI Prompt Templates</h1>
+            <p class="subtitle">Ready-to-use templates for LLMs and AI code editors</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('browse')">Browse Templates</button>
+            <button class="tab" onclick="switchTab('render')">Render Prompt</button>
+            <button class="tab" onclick="switchTab('api')">API Docs</button>
+        </div>
+        
+        <!-- Browse Templates Tab -->
+        <div id="browse" class="tab-content active">
+            <div class="filters">
+                <div class="search-bar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search templates..." onkeyup="filterPrompts()">
+                </div>
+                <select id="categoryFilter" class="btn-secondary" onchange="loadPrompts()">
+                    <option value="">All Categories</option>
+                </select>
+                <input type="text" id="tagFilter" placeholder="Tags (comma-separated)" onchange="loadPrompts()">
+                <button class="btn btn-secondary" onclick="loadPrompts()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+            
+            <div class="loading" id="browseLoading">
+                <div class="spinner"></div>
+                <p>Loading templates...</p>
+            </div>
+            
+            <table class="prompts-table" id="promptsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Template</th>
+                        <th>Category</th>
+                        <th>Variables</th>
+                        <th>Tags</th>
+                    </tr>
+                </thead>
+                <tbody id="promptsTableBody">
+                </tbody>
+            </table>
+            
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <p>No templates found matching your criteria.</p>
+            </div>
+        </div>
+        
+        <!-- Render Prompt Tab -->
+        <div id="render" class="tab-content">
+            <div class="section-title">Render Prompt Template</div>
+            
+            <div class="form-group">
+                <label for="promptSelect">Select Template</label>
+                <select id="promptSelect" onchange="loadPromptDetails()">
+                    <option value="">Choose a template...</option>
+                </select>
+            </div>
+            
+            <div id="promptDetails" style="display: none;">
+                <div id="templateInfo" class="prompt-details"></div>
+                
+                <h3 style="margin-bottom: 16px; color: #374151;">Template Variables</h3>
+                <div id="variablesForm"></div>
+                
+                <button class="btn" onclick="renderPrompt()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"></polygon>
+                    </svg>
+                    Render Template
+                </button>
+            </div>
+            
+            <div class="loading" id="renderLoading">
+                <div class="spinner"></div>
+                <p>Rendering prompt...</p>
+            </div>
+            
+            <div id="renderResult"></div>
+        </div>
+        
+        <!-- API Documentation Tab -->
+        <div id="api" class="tab-content">
+            <div class="section-title">API Documentation</div>
+            
+            <p style="margin-bottom: 32px; color: #6b7280; font-size: 16px;">
+                Base URL: <code>http://localhost:3000</code>
+            </p>
+            
+            <div class="api-endpoint">
+                <div class="endpoint-title">GET /api/prompts</div>
+                <div class="endpoint-description">List all available prompt templates</div>
+                <p><strong>Query Parameters:</strong></p>
+                <ul style="margin: 16px 0; padding-left: 24px;">
+                    <li><code>category</code> - Filter by category</li>
+                    <li><code>tags</code> - Filter by tags (comma-separated)</li>
+                </ul>
+                <pre><code>curl "http://localhost:3000/api/prompts?category=development"</code></pre>
+            </div>
+            
+            <div class="api-endpoint">
+                <div class="endpoint-title">GET /api/prompts/:id</div>
+                <div class="endpoint-description">Get a specific prompt template by ID</div>
+                <pre><code>curl "http://localhost:3000/api/prompts/code-generation"</code></pre>
+            </div>
+            
+            <div class="api-endpoint">
+                <div class="endpoint-title">POST /api/render</div>
+                <div class="endpoint-description">Render a prompt template with variables</div>
+                <p><strong>Request Body:</strong></p>
+                <pre><code>{
+  "id": "prompt-id",
+  "variables": {
+    "variable1": "value1",
+    "variable2": "value2"
+  }
+}</code></pre>
+                <p><strong>Example:</strong></p>
+                <pre><code>curl -X POST "http://localhost:3000/api/render" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"code-generation","variables":{"language":"TypeScript"}}'</code></pre>
+            </div>
+            
+            <div class="api-endpoint">
+                <div class="endpoint-title">GET /health</div>
+                <div class="endpoint-description">Health check endpoint</div>
+                <pre><code>curl "http://localhost:3000/health"</code></pre>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let allPrompts = [];
+        let selectedPrompt = null;
+        
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'browse') {
+                loadPrompts();
+            } else if (tabName === 'render') {
+                loadPromptsForSelect();
+            }
+        }
+        
+        // Load prompts for browsing
+        async function loadPrompts() {
+            const loading = document.getElementById('browseLoading');
+            const table = document.getElementById('promptsTable');
+            const emptyState = document.getElementById('emptyState');
+            
+            loading.style.display = 'block';
+            table.style.display = 'none';
+            emptyState.style.display = 'none';
+            
+            try {
+                const category = document.getElementById('categoryFilter').value;
+                const tags = document.getElementById('tagFilter').value;
+                
+                let url = `${API_BASE}/prompts`;
+                const params = new URLSearchParams();
+                if (category) params.append('category', category);
+                if (tags) params.append('tags', tags);
+                if (params.toString()) url += '?' + params.toString();
+                
+                const response = await fetch(url);
+                const prompts = await response.json();
+                
+                allPrompts = prompts;
+                displayPrompts(prompts);
+                updateCategoryFilter(prompts);
+            } catch (error) {
+                emptyState.innerHTML = `<div class="error">Failed to load prompts: ${error.message}</div>`;
+                emptyState.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Display prompts in table format
+        function displayPrompts(prompts) {
+            const table = document.getElementById('promptsTable');
+            const tbody = document.getElementById('promptsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (prompts.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            table.style.display = 'table';
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = prompts.map(prompt => `
+                <tr onclick="showPromptModal('${prompt.id}')" style="cursor: pointer;">
+                    <td>
+                        <div class="prompt-name">${prompt.name}</div>
+                        <div class="prompt-description">${prompt.description}</div>
+                    </td>
+                    <td>
+                        <span class="prompt-category">${prompt.category}</span>
+                    </td>
+                    <td>
+                        <span class="variables-count">${prompt.variables.length} variables</span>
+                    </td>
+                    <td>
+                        <div class="prompt-tags">
+                            ${prompt.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Filter prompts based on search
+        function filterPrompts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const tags = document.getElementById('tagFilter').value;
+            
+            if (!allPrompts.length) return;
+            
+            let filtered = allPrompts.filter(prompt => {
+                const matchesSearch = searchTerm === '' || 
+                    prompt.name.toLowerCase().includes(searchTerm) ||
+                    prompt.description.toLowerCase().includes(searchTerm) ||
+                    prompt.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+                
+                const matchesCategory = !category || prompt.category === category;
+                
+                const matchesTags = !tags || tags.split(',').map(t => t.trim().toLowerCase()).some(tag =>
+                    prompt.tags.some(ptag => ptag.toLowerCase().includes(tag))
+                );
+                
+                return matchesSearch && matchesCategory && matchesTags;
+            });
+            
+            displayPrompts(filtered);
+        }
+        
+        // Show prompt modal/details
+        function showPromptModal(promptId) {
+            const prompt = allPrompts.find(p => p.id === promptId);
+            if (!prompt) return;
+            
+            // Switch to render tab and auto-select this prompt
+            switchTab('render');
+            const select = document.getElementById('promptSelect');
+            select.value = promptId;
+            loadPromptDetails();
+        }
+        
+        // Update category filter options
+        function updateCategoryFilter(prompts) {
+            const categoryFilter = document.getElementById('categoryFilter');
+            const categories = [...new Set(prompts.map(p => p.category))];
+            
+            const currentValue = categoryFilter.value;
+            categoryFilter.innerHTML = '<option value="">All Categories</option>' +
+                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            categoryFilter.value = currentValue;
+        }
+        
+        // Select prompt for detailed view
+        function selectPrompt(promptId) {
+            const prompt = allPrompts.find(p => p.id === promptId);
+            if (prompt) {
+                selectedPrompt = prompt;
+                showPromptDetails(prompt);
+            }
+        }
+        
+        // Show prompt details
+        function showPromptDetails(prompt) {
+            const info = document.getElementById('templateInfo');
+            
+            info.innerHTML = `
+                <div class="prompt-name" style="font-size: 20px; margin-bottom: 8px;">${prompt.name}</div>
+                <div class="prompt-description" style="margin-bottom: 16px;">${prompt.description}</div>
+                <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                    <span><strong>ID:</strong> <code>${prompt.id}</code></span>
+                    <span><strong>Category:</strong> <span class="prompt-category">${prompt.category}</span></span>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <strong>Tags:</strong>
+                    <div class="prompt-tags" style="margin-top: 8px;">
+                        ${prompt.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                </div>
+                <div>
+                    <strong>Template:</strong>
+                    <div class="prompt-template">${prompt.template}</div>
+                </div>
+            `;
+        }
+        
+        // Load prompts for select dropdown
+        async function loadPromptsForSelect() {
+            const select = document.getElementById('promptSelect');
+            
+            try {
+                const response = await fetch(`${API_BASE}/prompts`);
+                const prompts = await response.json();
+                
+                select.innerHTML = '<option value="">Choose a template...</option>' +
+                    prompts.map(prompt => `<option value="${prompt.id}">${prompt.name}</option>`).join('');
+            } catch (error) {
+                console.error('Failed to load prompts for select:', error);
+            }
+        }
+        
+        // Load prompt details for rendering
+        async function loadPromptDetails() {
+            const select = document.getElementById('promptSelect');
+            const details = document.getElementById('promptDetails');
+            const info = document.getElementById('templateInfo');
+            const form = document.getElementById('variablesForm');
+            
+            if (!select.value) {
+                details.style.display = 'none';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/prompts/${select.value}`);
+                const prompt = await response.json();
+                
+                selectedPrompt = prompt;
+                
+                // Show template info
+                info.innerHTML = `
+                    <div class="prompt-name" style="font-size: 20px; margin-bottom: 8px;">${prompt.name}</div>
+                    <div class="prompt-description" style="margin-bottom: 16px;">${prompt.description}</div>
+                    <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                        <span><strong>Category:</strong> <span class="prompt-category">${prompt.category}</span></span>
+                        <span><strong>Tags:</strong> <div class="prompt-tags" style="display: inline-flex; gap: 4px;">${prompt.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div></span>
+                    </div>
+                `;
+                
+                // Build variables form
+                form.innerHTML = prompt.variables.map(variable => `
+                    <div class="form-group">
+                        <label for="var_${variable.name}">
+                            ${variable.name} ${variable.required ? '<span style="color: #dc2626;">*</span>' : ''}
+                        </label>
+                        <small style="color: #6b7280; font-size: 13px; display: block; margin-bottom: 8px;">
+                            ${variable.description} (${variable.type})
+                        </small>
+                        ${variable.type === 'array' 
+                            ? `<textarea id="var_${variable.name}" placeholder="Enter one item per line" ${variable.required ? 'required' : ''}></textarea>`
+                            : `<input type="text" id="var_${variable.name}" placeholder="Enter ${variable.name}" ${variable.required ? 'required' : ''}>`
+                        }
+                    </div>
+                `).join('');
+                
+                details.style.display = 'block';
+            } catch (error) {
+                form.innerHTML = '<div class="error">Failed to load prompt details: ' + error.message + '</div>';
+            }
+        }
+        
+        // Render prompt with variables
+        async function renderPrompt() {
+            if (!selectedPrompt) return;
+            
+            const loading = document.getElementById('renderLoading');
+            const result = document.getElementById('renderResult');
+            
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            try {
+                // Collect variables
+                const variables = {};
+                selectedPrompt.variables.forEach(variable => {
+                    const input = document.getElementById(`var_${variable.name}`);
+                    if (input && input.value) {
+                        if (variable.type === 'array') {
+                            variables[variable.name] = input.value.split('\n').filter(line => line.trim());
+                        } else {
+                            variables[variable.name] = input.value;
+                        }
+                    }
+                });
+                
+                const response = await fetch(`${API_BASE}/render`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id: selectedPrompt.id,
+                        variables: variables
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `
+                        <h3 style="margin-bottom: 16px; color: #374151;">Rendered Result</h3>
+                        <div class="result">${data.rendered}</div>
+                        <button class="btn btn-secondary" onclick="copyToClipboard('${data.rendered.replace(/'/g, "\\'")}')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copy to Clipboard
+                        </button>
+                    `;
+                } else {
+                    result.innerHTML = `<div class="error">${data.error}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">Failed to render prompt: ${error.message}</div>`;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const button = event.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20,6 9,17 4,12"></polyline>
+                    </svg>
+                    Copied!
+                `;
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPrompts();
+        });
+    </script>
+</body>
+</html>
