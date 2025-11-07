@@ -95,5 +95,158 @@
     ],
     "category": "documentation",
     "tags": ["api", "documentation", "endpoints", "swagger"]
+  },
+  {
+    "id": "enhanced-code-generation",
+    "name": "Enhanced Code Generation with Documentation",
+    "description": "Generate code with dynamically fetched documentation and best practices",
+    "template": "Generate {{language}} code for {{functionality}} with enhanced documentation context.\n\nRequirements:\n{{#each requirements}}\n- {{this}}\n{{/each}}\n\n{{#if additionalContext}}Additional Context:\n{{additionalContext}}\n\n{{/if}}This request will automatically:\n1. Detect relevant frameworks and libraries\n2. Fetch up-to-date documentation and examples\n3. Apply latest best practices\n4. Use appropriate local components and internal packages\n5. Ensure version-specific API usage\n\nPlease provide clean, well-documented code following the latest patterns.",
+    "variables": [
+      {
+        "name": "language",
+        "description": "Programming language (e.g., TypeScript, Python, Go)",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "functionality",
+        "description": "What the code should accomplish",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "requirements",
+        "description": "List of specific requirements",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "additionalContext",
+        "description": "Any additional context or constraints",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "category": "development",
+    "tags": ["coding", "generation", "enhanced", "documentation", "best-practices"]
+  },
+  {
+    "id": "enhanced-code-review",
+    "name": "Enhanced Code Review with Documentation",
+    "description": "Review code with dynamically fetched documentation and framework-specific guidance",
+    "template": "Review this {{language}} code with enhanced documentation context:\n\n{{#each focusAreas}}\n- {{this}}\n{{/each}}\n\nCode to review:\n```{{language}}\n{{code}}\n```\n\nThis review will automatically:\n1. Detect frameworks and libraries used\n2. Fetch current best practices and patterns\n3. Check against latest API recommendations\n4. Validate usage of local components and internal packages\n5. Ensure compliance with framework-specific guidelines\n\nProvide comprehensive feedback with specific, actionable recommendations.",
+    "variables": [
+      {
+        "name": "language",
+        "description": "Programming language of the code",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "code",
+        "description": "The code to review",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "focusAreas",
+        "description": "Specific areas to focus on during review",
+        "required": false,
+        "type": "array",
+        "default": ["Security", "Performance", "Maintainability", "Best Practices", "Framework Compliance"]
+      }
+    ],
+    "category": "development",
+    "tags": ["review", "quality", "enhanced", "documentation", "framework-specific"]
+  },
+  {
+    "id": "component-implementation",
+    "name": "Component Implementation with Local Library",
+    "description": "Generate UI components using local component library instead of Tailwind",
+    "template": "Create a {{componentType}} component using our local component library.\n\nRequirements:\n{{#each requirements}}\n- {{this}}\n{{/each}}\n\n{{#if features}}Features needed:\n{{#each features}}\n- {{this}}\n{{/each}}\n\n{{/if}}This will automatically:\n1. Use local component library instead of Tailwind CSS\n2. Follow design system patterns and tokens\n3. Ensure accessibility compliance\n4. Apply TypeScript interfaces for props\n5. Include proper ARIA attributes\n\nGenerate component code with proper styling using semantic variants.",
+    "variables": [
+      {
+        "name": "componentType",
+        "description": "Type of component (e.g., Button, Card, Modal, Form)",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "requirements",
+        "description": "Specific requirements for the component",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "features",
+        "description": "List of features the component should have",
+        "required": false,
+        "type": "array"
+      }
+    ],
+    "category": "ui",
+    "tags": ["component", "ui", "local-library", "design-system", "accessibility"]
+  },
+  {
+    "id": "backend-implementation",
+    "name": "Backend Implementation with Go Wrappers",
+    "description": "Generate backend code using internal Go wrapper packages",
+    "template": "Implement {{functionality}} using our Go wrapper packages.\n\nRequirements:\n{{#each requirements}}\n- {{this}}\n{{/each}}\n\n{{#if endpoints}}API Endpoints:\n{{#each endpoints}}\n- {{this}}\n{{/each}}\n\n{{/if}}This will automatically:\n1. Use internal Go wrapper packages for common tasks\n2. Follow Go naming conventions and patterns\n3. Implement proper error handling and context usage\n4. Include structured logging\n5. Apply security best practices\n\nGenerate backend code with proper middleware and database operations.",
+    "variables": [
+      {
+        "name": "functionality",
+        "description": "Backend functionality to implement",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "requirements",
+        "description": "Specific backend requirements",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "endpoints",
+        "description": "API endpoints to implement",
+        "required": false,
+        "type": "array"
+      }
+    ],
+    "category": "backend",
+    "tags": ["go", "backend", "wrapper-packages", "api", "database"]
+  },
+  {
+    "id": "full-stack-feature",
+    "name": "Full-Stack Feature Implementation",
+    "description": "Generate complete feature using both frontend and backend components",
+    "template": "Implement a full-stack {{featureName}} feature.\n\nFrontend requirements:\n{{#each frontendRequirements}}\n- {{this}}\n{{/each}}\n\nBackend requirements:\n{{#each backendRequirements}}\n- {{this}}\n{{/each}}\n\n{{#if apiEndpoints}}API Design:\n{{#each apiEndpoints}}\n- {{this}}\n{{/each}}\n\n{{/if}}This will automatically:\n1. Use local component library for UI elements\n2. Implement Go wrapper packages for backend\n3. Ensure proper frontend-backend integration\n4. Apply security and authentication patterns\n5. Follow full-stack best practices\n\nGenerate both frontend and backend code with proper integration.",
+    "variables": [
+      {
+        "name": "featureName",
+        "description": "Name of the feature to implement",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "frontendRequirements",
+        "description": "Frontend-specific requirements",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "backendRequirements",
+        "description": "Backend-specific requirements",
+        "required": false,
+        "type": "array"
+      },
+      {
+        "name": "apiEndpoints",
+        "description": "API endpoints for the feature",
+        "required": false,
+        "type": "array"
+      }
+    ],
+    "category": "fullstack",
+    "tags": ["fullstack", "feature", "frontend", "backend", "integration"]
   }
 ]
